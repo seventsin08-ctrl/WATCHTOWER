@@ -8,7 +8,7 @@ A free, self-hosted meeting app with password-protected rooms, browser-to-browse
 2. In Render, choose **New → Blueprint** and select the repository. Render reads [`render.yaml`](render.yaml), installs the locked dependencies, and starts the web service.
 3. Open the generated `https://…onrender.com` address. Create a room and share that address and its five-digit password with guests.
 
-The app serves the website and WebSocket signaling on the same Render web service. HTTPS and secure WebSockets are automatic on the Render URL, which also allows browsers to request camera and microphone access. Each person grants those permissions in their own browser. A free web service may take a little time to wake after inactivity.
+The app serves the website and WebSocket signaling on the same Render web service. HTTPS and secure WebSockets are automatic on the Render URL, which also allows browsers to request camera and microphone access. Each person grants those permissions in their own browser. A free web service may take a little time to wake after inactivity. Clients retry dropped connections, and a room stays available for 45 seconds while its host reconnects.
 
 ## What persists
 

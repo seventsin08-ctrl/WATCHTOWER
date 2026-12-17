@@ -28,12 +28,21 @@ function remove(ws) {
   const room=ws.room; if(!room) return;
   const member=room.members.get(ws); room.members.delete(ws); ws.room=null;
   if(member?.isHost) {
-    broadcast(room,{type:'room-ended',message:'The host ended this room.'});
-    for(const peer of room.members.keys()) { peer.room=null; peer.close(1000,'Host left'); }
-    rooms.delete(room.key); return;
+    room.hostConnected=false;
+    broadcast(room,{type:'host-reconnecting',id:member?.id,message:'The host connection was interrupted. Waiting for them to reconnect.'});
+    clearTimeout(room.hostTimer);
+    room.hostTimer=setTimeout(()=>endRoom(room,'The host did not reconnect. This room has closed.'),45000);
+    return;
   }
   broadcast(room,{type:'member-left',id:member?.id,members:publicMembers(room)});
-  if(room.members.size===0) rooms.delete(room.key);
+  if(room.members.size===0) { clearTimeout(room.hostTimer); rooms.delete(room.key); }
+}
+function endRoom(room,message) {
+  if(rooms.get(room.key)!==room) return;
+  clearTimeout(room.hostTimer);
+  broadcast(room,{type:'room-ended',message});
+  for(const peer of room.members.keys()) { peer.room=null; peer.close(1000,'Room ended'); }
+  rooms.delete(room.key);
 }
 const heartbeat=setInterval(()=>{
   for(const ws of wss.clients){
@@ -54,19 +63,27 @@ wss.on('connection',ws=>{
       if(!name || !meeting || !/^\d{5}$/.test(password)) { send(ws,{type:'error',message:'Enter a name, meeting name, and a 5-digit password.'}); return; }
       const key=roomKey(meeting,password); let room=rooms.get(key);
       if(message.mode==='create') {
-        if(room) { send(ws,{type:'error',message:'That room is already running. Choose another password or join it.'}); return; }
-        room={key,name:meeting,password,host:name,members:new Map(),chat:[],tasks:[],notes:''}; rooms.set(key,room);
+        if(room && (room.hostConnected || room.host!==name)) { send(ws,{type:'error',message:'That room is already running. Choose another password or join it.'}); return; }
+        if(room) clearTimeout(room.hostTimer);
+        else { room={key,name:meeting,password,host:name,hostConnected:false,members:new Map(),chat:[],tasks:[],notes:''}; rooms.set(key,room); }
       } else {
         if(!room || room.password!==password) { send(ws,{type:'error',message:'We couldn’t find that room. Check its name and password, and make sure the host is online.'}); return; }
         if(room.members.size>=12) { send(ws,{type:'error',message:'This room has reached its 12-person limit.'}); return; }
       }
       const isHost=message.mode==='create'; const member={id:crypto.randomUUID(),name,isHost,mic:false,camera:false};
+      if(isHost) room.hostConnected=true;
       ws.room=room; ws.member=member; room.members.set(ws,member);
       send(ws,{type:'entered',room:{name:room.name,host:room.host},selfId:member.id,members:publicMembers(room),chat:room.chat,tasks:room.tasks,notes:room.notes});
-      if(!isHost) broadcast(room,{type:'member-joined',member},ws);
+      if(isHost) broadcast(room,{type:'host-reconnected',member},ws);
+      else broadcast(room,{type:'member-joined',member},ws);
       return;
     }
     const room=ws.room, member=ws.member; if(!room || !member) return;
+    if(message.type==='leave') {
+      if(member.isHost) endRoom(room,'The host ended this room.');
+      else { ws.room=null; room.members.delete(ws); broadcast(room,{type:'member-left',id:member.id,members:publicMembers(room)}); if(room.members.size===0&&!room.hostConnected){clearTimeout(room.hostTimer);rooms.delete(room.key);} }
+      ws.close(1000,'Left room'); return;
+    }
     if(message.type==='signal') {
       const target=[...room.members].find(([,m])=>m.id===message.to);
       if(target) send(target[0],{type:'signal',from:member.id,signal:message.signal}); return;
