@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1210" />
+  <meta name="description" content="Gather is a simple, free meeting room for your team." />
+  <title>Gather — meetings made simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app" class="shell">
+    <section id="welcome" class="welcome-screen">
+      <header class="brand-row"><a class="brand" href="#"><span class="brand-mark"><i></i><i></i><i></i></span>gather<span class="brand-dot">.</span></a><span class="top-note">A little more together.</span></header>
+      <div class="welcome-content">
+        <div class="welcome-copy"><div class="eyebrow"><span class="live-dot"></span> YOUR SPACE TO CONNECT</div><h1>Good things<br />happen <em>together.</em></h1><p>A simple place for your people to meet, share ideas, and get things done.</p>
+          <div class="feature-row"><span><b>01</b> Meet face to face</span><span><b>02</b> Keep ideas close</span><span><b>03</b> Make a plan</span></div>
+        </div>
+        <div class="entry-card">
+          <div class="card-heading"><div><div class="eyebrow">WELCOME TO GATHER</div><h2>Let’s get you in.</h2></div><div class="avatar-stack"><span>J</span><span>M</span><span>A</span><b>+4</b></div></div>
+          <div class="mode-switch" role="tablist" aria-label="Choose a meeting action"><button class="mode-button active" data-mode="create" role="tab" aria-selected="true">Create a room</button><button class="mode-button" data-mode="join" role="tab" aria-selected="false">Join a room</button></div>
+          <form id="entry-form" novalidate>
+            <label for="display-name">Your name</label><div class="input-wrap"><span class="input-icon">✳</span><input id="display-name" name="name" maxlength="32" placeholder="How should we call you?" autocomplete="name" required /></div>
+            <label for="meeting-name">Meeting name</label><div class="input-wrap"><span class="input-icon">▦</span><input id="meeting-name" name="meeting" maxlength="48" placeholder="e.g. Monday team catch-up" required /></div>
+            <label for="meeting-password">5-digit room password</label><div class="input-wrap"><span class="input-icon">⌑</span><input id="meeting-password" name="password" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Enter 5 numbers" required /></div>
+            <p class="field-hint">Make a password to keep your room just for your people.</p>
+            <button class="primary-button" type="submit"><span id="submit-label">Create your room</span><span aria-hidden="true">↗</span></button>
+            <p class="form-error" id="form-error" role="alert"></p>
+          </form>
+          <div class="privacy-note"><span>◈</span> Your room is private with a password.</div>
+        </div>
+      </div>
+      <footer class="welcome-footer"><span>Made for the moments that move us.</span><span>FREE TO USE&nbsp; · &nbsp;NO ACCOUNT NEEDED</span></footer>
+    </section>
+
+    <section id="meeting" class="meeting-screen hidden" aria-label="Meeting room">
+      <header class="meeting-topbar"><a class="brand" href="#"><span class="brand-mark"><i></i><i></i><i></i></span>gather<span class="brand-dot">.</span></a><div class="room-title"><span class="live-dot"></span><span id="room-name">Team catch-up</span><span class="room-code" id="room-code">ROOM 00000</span></div><div class="top-actions"><button class="icon-button theme-toggle" id="theme-toggle" aria-label="Switch to light theme" title="Switch theme">☼</button><button class="user-chip"><span id="user-avatar">J</span><span id="user-name">Jamie</span></button></div></header>
+      <div class="meeting-layout">
+        <section class="call-column">
+          <div class="call-heading"><div><div class="eyebrow">YOUR ROOM</div><h1 id="call-title">Team catch-up</h1></div><button class="invite-button" id="copy-invite"><span>↗</span> Copy invite</button></div>
+          <div class="video-stage"><div class="stage-decoration"></div><video id="local-video" autoplay muted playsinline class="hidden"></video><div id="remote-stage-grid" class="remote-stage-grid hidden"></div><div class="stage-person" id="stage-person"><div class="person-avatar">J</div><span id="stage-person-name">Jamie</span><small>You’re in the room</small></div><div class="video-badge"><span class="live-dot"></span> ROOM IS READY</div><button class="stage-more" aria-label="More video options">···</button></div>
+          <div class="call-controls"><button class="control-button is-off" id="mic-toggle"><span class="control-icon">⊘</span><small>Unmute</small></button><button class="control-button" id="camera-toggle"><span class="control-icon">▣</span><small>Camera</small></button><button class="control-button" id="share-button"><span class="control-icon">↗</span><small>Share</small></button><button class="control-button end-call" id="leave-button"><span class="control-icon">↗</span><small>Leave</small></button></div>
+          <div class="participants-heading"><div><span class="eyebrow">IN THIS ROOM</span><h2>People <span id="participant-count">1</span></h2></div><button class="text-button" id="add-guest">+ Add a guest</button></div>
+          <div class="participant-list" id="participant-list"><div class="participant"><span class="participant-avatar avatar-green">J</span><span class="participant-info"><b id="participant-me">Jamie</b><small>You · Host</small></span><span class="audio-bars"><i></i><i></i><i></i><i></i></span></div><div class="empty-guest hidden" id="empty-guest">Your people will appear here when they join.</div></div>
+          <div class="call-footnote"><span>✳</span><span>Keep this room link and password close. Only people you invite can join.</span></div>
+        </section>
+        <aside class="side-column">
+          <div class="side-tabs" role="tablist" aria-label="Room tools"><button class="side-tab active" data-panel="chat" role="tab" aria-selected="true"><span>◌</span> Chat <i id="chat-indicator"></i></button><button class="side-tab" data-panel="notes" role="tab" aria-selected="false"><span>▤</span> Notes</button><button class="side-tab" data-panel="tasks" role="tab" aria-selected="false"><span>☷</span> Tasks <b class="task-count" id="task-count">0</b></button></div>
+          <div class="panel chat-panel" id="panel-chat"><div class="panel-header"><div><div class="eyebrow">SAY HELLO</div><h2>Room chat</h2></div><span class="online-label"><i></i> Just you</span></div><div class="chat-messages" id="chat-messages"><div class="day-divider"><span>Today</span></div><div class="welcome-message"><span class="message-avatar">✳</span><div><b>Gather</b><p>Your room is ready. Send a message to get the conversation started.</p><small>Just now</small></div></div></div><form class="chat-compose" id="chat-form"><textarea id="chat-input" rows="1" maxlength="500" placeholder="Write a message…" aria-label="Write a message"></textarea><button type="submit" aria-label="Send message">↑</button><div class="compose-hint">Press <kbd>Enter</kbd> to send</div></form></div>
+          <div class="panel notes-panel hidden" id="panel-notes"><div class="panel-header"><div><div class="eyebrow">SAVE THE GOOD IDEAS</div><h2>Room notes</h2></div><span class="saved-label" id="notes-status">Saved to room</span></div><textarea id="notes-input" class="notes-input" placeholder="Jot down an idea, a link, or something to remember…"></textarea><div class="notes-footer"><span>Shared with everyone in this room</span><span id="notes-words">0 words</span></div></div>
+          <div class="panel tasks-panel hidden" id="panel-tasks"><div class="panel-header"><div><div class="eyebrow">MAKE IT HAPPEN</div><h2>Room tasks</h2></div><span class="task-progress" id="task-progress">0 of 0 done</span></div><form class="task-compose" id="task-form"><input id="task-input" maxlength="100" placeholder="Add a task to the list…" aria-label="New task"/><button type="submit" aria-label="Add task">+</button></form><div class="task-list" id="task-list"></div><div class="task-empty" id="task-empty"><span>☷</span><b>A clear list is a good start.</b><small>Add your first task above.</small></div></div>
+          <div class="side-footer"><span>Room owner <b id="host-label">Jamie</b></span><span class="lock-label">⌑ PRIVATE ROOM</span></div>
+        </aside>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
